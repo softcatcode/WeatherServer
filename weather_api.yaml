@@ -1,0 +1,1019 @@
+openapi: 3.0.3
+info:
+  title: Weather API
+  description: |
+    Subset of WeatherAPI.com API for current weather, forecast, history, and location search.
+    All responses are in JSON format.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: d5.machilskiy@gmail.com
+
+servers:
+  - url: https://api.weatherapp.local/v1
+    description: Local Weather API server
+
+paths:
+  /current.json:
+    get:
+      summary: Получить текущую погоду для заданного города.
+      description: Возвращает данные о текущей погоде для указанного города.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "id:2145091"
+          description: Запрос в формате `id:cityId`.
+      responses:
+        '200':
+          description: Успешный ответ с данными о текущей погоде
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentWeatherResponse'
+        '400':
+          description: Неверный запрос (например, отсутствует параметр `q`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Город не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /forecast.json:
+    get:
+      summary: Получить прогноз погоды
+      description: Возвращает прогноз погоды на указанное количество дней.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "id:London"
+          description: Запрос — формат `id:cityName`
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 14
+            default: 3
+          description: Количество дней прогноза (от 1 до 14)
+      responses:
+        '200':
+          description: Успешный ответ с прогнозом погоды
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastResponse'
+        '400':
+          description: Неверный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Город не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /history.json:
+    get:
+      summary: Получить исторические данные погоды
+      description: Возвращает исторические данные погоды за указанную дату.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "id:London"
+          description: Запрос — формат `id:cityName`
+        - name: dt
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2023-10-16"
+          description: Дата в формате YYYY-MM-DD
+        - name: end_dt
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2023-10-16"
+          description: Дата в формате YYYY-MM-DD
+      responses:
+        '200':
+          description: Успешный ответ с историей погоды
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryResponse'
+        '400':
+          description: Неверный запрос (например, неверный формат даты)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Город или дата не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /search.json:
+    get:
+      summary: Поиск городов по названию
+      description: Возвращает список городов, соответствующих поисковому запросу.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "Mosc"
+          description: Часть названия города или полное название
+      responses:
+        '200':
+          description: Успешный ответ с массивом найденных локаций
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LocationSearchResult'
+        '400':
+          description: Неверный запрос (пустой `q`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    
+  /conditions.json:
+    get:
+      summary: Получить список типов погоды.
+      description: Получить список сущностей типов погоды (WeatherType) с их описанием и иконками.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+      responses:
+        '200':
+          description: Успешный ответ с массивом существующих типов погоды.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WeatherType'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /user.json:
+    get:
+      summary: Проверка регистрации.
+      description: Проверить, действительно ли пользователь зарегистрирован.
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя пользователя.
+        - name: password
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Пароль пользователя.
+      responses:
+        '200':
+          description: Авторизация прошла успешно.
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    
+    put:
+      summary: Создать пользователя.
+      description: Зарегистрировать пользователя, если он ещё не зарегистрирован в системе.
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя пользователя.
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Почта пользователя.
+        - name: password
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Пароль пользователя.
+      
+      responses:
+        '200':
+          description: Возвращается объект опльзователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    
+    post:
+      summary: Обновить пользователя.
+      description: Обновить данные о пользователе, которые могут быть обновлены (имя, почта, пароль).
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя пользователя.
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Почта пользователя.
+        - name: password
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Пароль пользователя.
+
+      responses:
+        '200':
+          description: Успешное обновление данных о пользователе.
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Удалить пользователя.
+      description: Удалить пользователя, если он зарегистрирован в системе.
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя
+      
+      responses:
+        '200':
+          description: Успешное удаление пользователя.
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          
+
+components:
+  schemas:
+    Location:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "London"
+        region:
+          type: string
+          example: "City of London, Greater London"
+        country:
+          type: string
+          example: "United Kingdom"
+        lat:
+          type: number
+          format: float
+          example: 51.52
+        lon:
+          type: number
+          format: float
+          example: -0.11
+        tz_id:
+          type: string
+          example: "Europe/London"
+        localtime_epoch:
+          type: integer
+          example: 1760607747
+        localtime:
+          type: string
+          example: "2025-10-16 10:42"
+
+    Condition:
+      type: object
+      properties:
+        text:
+          type: string
+          example: "Partly cloudy"
+        icon:
+          type: string
+          example: "//cdn.weatherapi.com/weather/64x64/day/116.png"
+        code:
+          type: integer
+          example: 1003
+
+    CurrentWeather:
+      type: object
+      properties:
+        last_updated_epoch:
+          type: integer
+          example: 1760607900
+        last_updated:
+          type: string
+          example: "2025-10-16 10:45"
+        temp_c:
+          type: number
+          format: float
+          example: 13.3
+        temp_f:
+          type: number
+          format: float
+          example: 55.9
+        is_day:
+          type: integer
+          example: 1
+        condition:
+          $ref: '#/components/schemas/Condition'
+        wind_mph:
+          type: number
+          format: float
+          example: 6.5
+        wind_kph:
+          type: number
+          format: float
+          example: 10.4
+        wind_degree:
+          type: integer
+          example: 60
+        wind_dir:
+          type: string
+          example: "ENE"
+        pressure_mb:
+          type: number
+          format: float
+          example: 1028.0
+        pressure_in:
+          type: number
+          format: float
+          example: 30.36
+        precip_mm:
+          type: number
+          format: float
+          example: 0.0
+        precip_in:
+          type: number
+          format: float
+          example: 0.0
+        humidity:
+          type: integer
+          example: 82
+        cloud:
+          type: integer
+          example: 50
+        feelslike_c:
+          type: number
+          format: float
+          example: 12.5
+        feelslike_f:
+          type: number
+          format: float
+          example: 54.5
+        windchill_c:
+          type: number
+          format: float
+          example: 15.3
+        windchill_f:
+          type: number
+          format: float
+          example: 59.5
+        heatindex_c:
+          type: number
+          format: float
+          example: 15.3
+        heatindex_f:
+          type: number
+          format: float
+          example: 59.5
+        dewpoint_c:
+          type: number
+          format: float
+          example: 5.8
+        dewpoint_f:
+          type: number
+          format: float
+          example: 42.5
+        vis_km:
+          type: number
+          format: float
+          example: 10.0
+        vis_miles:
+          type: number
+          format: float
+          example: 6.0
+        uv:
+          type: number
+          format: float
+          example: 0.4
+        gust_mph:
+          type: number
+          format: float
+          example: 8.3
+        gust_kph:
+          type: number
+          format: float
+          example: 13.4
+
+    CurrentWeatherResponse:
+      type: object
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        current:
+          $ref: '#/components/schemas/CurrentWeather'
+      required:
+        - location
+        - current
+
+    ForecastDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2025-10-16"
+        date_epoch:
+          type: integer
+          example: 1760572800
+        day:
+          type: object
+          properties:
+            maxtemp_c:
+              type: number
+              format: float
+              example: 16.7
+            maxtemp_f:
+              type: number
+              format: float
+              example: 62.0
+            mintemp_c:
+              type: number
+              format: float
+              example: 11.8
+            mintemp_f:
+              type: number
+              format: float
+              example: 53.2
+            avgtemp_c:
+              type: number
+              format: float
+              example: 14.0
+            avgtemp_f:
+              type: number
+              format: float
+              example: 57.3
+            maxwind_mph:
+              type: number
+              format: float
+              example: 6.9
+            maxwind_kph:
+              type: number
+              format: float
+              example: 11.2
+            totalprecip_mm:
+              type: number
+              format: float
+              example: 0.01
+            totalprecip_in:
+              type: number
+              format: float
+              example: 0.0
+            totalsnow_cm:
+              type: number
+              format: float
+              example: 0.0
+            avgvis_km:
+              type: number
+              format: float
+              example: 10.0
+            avgvis_miles:
+              type: number
+              format: float
+              example: 6.0
+            avghumidity:
+              type: integer
+              example: 63
+            daily_will_it_rain:
+              type: integer
+              example: 0
+            daily_chance_of_rain:
+              type: integer
+              example: 0
+            daily_will_it_snow:
+              type: integer
+              example: 0
+            daily_chance_of_snow:
+              type: integer
+              example: 0
+            condition:
+              $ref: '#/components/schemas/Condition'
+            uv:
+              type: number
+              format: float
+              example: 0.3
+        astro:
+          type: object
+          properties:
+            sunrise:
+              type: string
+              example: "07:27 AM"
+            sunset:
+              type: string
+              example: "06:05 PM"
+            moonrise:
+              type: string
+              example: "01:28 AM"
+            moonset:
+              type: string
+              example: "04:34 PM"
+            moon_phase:
+              type: string
+              example: "Waning Crescent"
+            moon_illumination:
+              type: integer
+              example: 27
+            is_moon_up:
+              type: integer
+              example: 0
+            is_sun_up:
+              type: integer
+              example: 0
+        hour:
+          type: array
+          items:
+            type: object
+            properties:
+              time_epoch:
+                type: integer
+                example: 1760569200
+              time:
+                type: string
+                example: "2025-10-16 00:00"
+              temp_c:
+                type: number
+                format: float
+                example: 12.7
+              temp_f:
+                type: number
+                format: float
+                example: 54.8
+              is_day:
+                type: integer
+                example: 0
+              condition:
+                $ref: '#/components/schemas/Condition'
+              wind_mph:
+                type: number
+                format: float
+                example: 6.9
+              wind_kph:
+                type: number
+                format: float
+                example: 11.2
+              wind_degree:
+                type: integer
+                example: 59
+              wind_dir:
+                type: string
+                example: "ENE"
+              pressure_mb:
+                type: number
+                format: float
+                example: 1029.0
+              pressure_in:
+                type: number
+                format: float
+                example: 30.37
+              precip_mm:
+                type: number
+                format: float
+                example: 0.0
+              precip_in:
+                type: number
+                format: float
+                example: 0.0
+              snow_cm:
+                type: number
+                format: float
+                example: 0.0
+              humidity:
+                type: integer
+                example: 65
+              cloud:
+                type: integer
+                example: 74
+              feelslike_c:
+                type: number
+                format: float
+                example: 11.7
+              feelslike_f:
+                type: number
+                format: float
+                example: 53.0
+              windchill_c:
+                type: number
+                format: float
+                example: 11.7
+              windchill_f:
+                type: number
+                format: float
+                example: 53.0
+              heatindex_c:
+                type: number
+                format: float
+                example: 12.7
+              heatindex_f:
+                type: number
+                format: float
+                example: 54.8
+              dewpoint_c:
+                type: number
+                format: float
+                example: 6.3
+              dewpoint_f:
+                type: number
+                format: float
+                example: 43.4
+              will_it_rain:
+                type: integer
+                example: 0
+              chance_of_rain:
+                type: integer
+                example: 0
+              will_it_snow:
+                type: integer
+                example: 0
+              chance_of_snow:
+                type: integer
+                example: 0
+              vis_km:
+                type: number
+                format: float
+                example: 10.0
+              vis_miles:
+                type: number
+                format: float
+                example: 6.0
+              gust_mph:
+                type: number
+                format: float
+                example: 9.9
+              gust_kph:
+                type: number
+                format: float
+                example: 15.9
+              uv:
+                type: number
+                format: float
+                example: 0
+
+    ForecastResponse:
+      type: object
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        current:
+          $ref: '#/components/schemas/CurrentWeather'
+        forecast:
+          type: object
+          properties:
+            forecastday:
+              type: array
+              items:
+                $ref: '#/components/schemas/ForecastDay'
+          required:
+            - forecastday
+      required:
+        - location
+        - current
+        - forecast
+
+    HistoryResponse:
+      type: object
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        forecast:
+          type: object
+          properties:
+            forecastday:
+              type: array
+              items:
+                $ref: '#/components/schemas/ForecastDay'
+          required:
+            - forecastday
+      required:
+        - location
+        - forecast
+
+    LocationSearchResult:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2145091
+        name:
+          type: string
+          example: "Moscow"
+        region:
+          type: string
+          example: "Moscow City"
+        country:
+          type: string
+          example: "Russia"
+        lat:
+          type: number
+          format: float
+          example: 55.75
+        lon:
+          type: number
+          format: float
+          example: 37.62
+        url:
+          type: string
+          example: "moscow-moscow-city-russia"
+    
+    WeatherType:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 100
+        day:
+          type: string
+          example: "sunny"
+        night:
+          type: string
+          example: "clearing"
+        icon:
+          type: string
+          example: "https://cdn.weatherapi.com/weather/128x128/day/116.png"
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Language'
+    
+    Language:
+      type: object
+      properties:
+        lang_name:
+          type: string
+          example: "Russian"
+        lang_iso:
+          type: string
+          example: "RU"
+        day_text:
+          type: string
+          example: "Солнечно"
+        night_text:
+          type: string
+          example: "Ясно"
+    
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "ajlsdhf-asdfahlsd-DFSBGA-123547q"
+        name:
+          type: string
+          example: "Alexander"
+        password:
+          type: string
+          example: "43R6tA_lo"
+        status:
+          type: string
+          example: "Regular"
+        registerDate:
+          type: integer
+          example: 1760569200
+        email:
+          type: string
+          example: "alex.user@gmail.com"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+              example: 1003
+            message:
+              type: string
+              example: "Parameter q is missing."
+      required:
+        - error
