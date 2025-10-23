@@ -14,24 +14,24 @@ servers:
     description: Local Weather API server
 
 paths:
-  /current.json:
+  /cities/{city_id}/hours_weather:
     get:
       summary: Получить текущую погоду для заданного города.
       description: Возвращает данные о текущей погоде для указанного города.
       parameters:
-        - name: userid
+        - name: user_id
           in: query
           required: true
           schema:
             type: string
           description: ID пользователя
-        - name: q
-          in: query
+        - name: city_id
+          in: path
           required: true
           schema:
-            type: string
-            example: "id:2145091"
-          description: Запрос в формате `id:cityId`.
+            type: integer
+            example: 2145091
+          description: ID города
       responses:
         '200':
           description: Успешный ответ с данными о текущей погоде
@@ -40,12 +40,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/CurrentWeatherResponse'
         '400':
-          description: Неверный запрос (например, отсутствует параметр `q`)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
           description: Недействительный или отсутствующий ID пользователя
           content:
             application/json:
@@ -70,24 +64,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /forecast.json:
+  /cities/{city_id}/forecasts:
     get:
-      summary: Получить прогноз погоды
+      summary: Получить прогноз погоды.
       description: Возвращает прогноз погоды на указанное количество дней.
       parameters:
-        - name: userid
+        - name: user_id
           in: query
           required: true
           schema:
             type: string
           description: ID пользователя
-        - name: q
-          in: query
+        - name: city_id
+          in: path
           required: true
           schema:
-            type: string
-            example: "id:London"
-          description: Запрос — формат `id:cityName`
+            type: integer
+            example: 2145091
+          description: ID города
         - name: days
           in: query
           required: false
@@ -95,7 +89,7 @@ paths:
             type: integer
             minimum: 1
             maximum: 14
-            default: 3
+            default: 2
           description: Количество дней прогноза (от 1 до 14)
       responses:
         '200':
@@ -105,7 +99,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ForecastResponse'
         '400':
-          description: Неверный запрос
+          description: Неверный запрос (количество дней не соответствует формату)
           content:
             application/json:
               schema:
@@ -135,90 +129,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /history.json:
-    get:
-      summary: Получить исторические данные погоды
-      description: Возвращает исторические данные погоды за указанную дату.
-      parameters:
-        - name: userid
-          in: query
-          required: true
-          schema:
-            type: string
-          description: ID пользователя
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
-            example: "id:London"
-          description: Запрос — формат `id:cityName`
-        - name: dt
-          in: query
-          required: true
-          schema:
-            type: string
-            format: date
-            example: "2023-10-16"
-          description: Дата в формате YYYY-MM-DD
-        - name: end_dt
-          in: query
-          required: true
-          schema:
-            type: string
-            format: date
-            example: "2023-10-16"
-          description: Дата в формате YYYY-MM-DD
-      responses:
-        '200':
-          description: Успешный ответ с историей погоды
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HistoryResponse'
-        '400':
-          description: Неверный запрос (например, неверный формат даты)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Недействительный или отсутствующий ID пользователя
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Город или дата не найдены
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          description: Превышен лимит запросов
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Внутренняя ошибка сервера
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
-  /search.json:
+  /cities:
     get:
       summary: Поиск городов по названию
       description: Возвращает список городов, соответствующих поисковому запросу.
       parameters:
-        - name: userid
+        - name: user_id
           in: query
           required: true
           schema:
             type: string
           description: ID пользователя
-        - name: q
+        - name: query_line
           in: query
           required: true
           schema:
@@ -227,7 +149,7 @@ paths:
           description: Часть названия города или полное название
       responses:
         '200':
-          description: Успешный ответ с массивом найденных локаций
+          description: Успешный ответ с массивом найденных городов
           content:
             application/json:
               schema:
@@ -235,7 +157,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/City'
         '400':
-          description: Неверный запрос (пустой `q`)
+          description: Неверный запрос (пустой `query_line`)
           content:
             application/json:
               schema:
@@ -259,12 +181,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /conditions.json:
+  /conditions:
     get:
       summary: Получить список типов погоды.
       description: Получить список сущностей типов погоды (WeatherType) с их описанием и иконками.
       parameters:
-        - name: userid
+        - name: user_id
           in: query
           required: true
           schema:
@@ -298,12 +220,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /user.json:
+  /users:
     get:
       summary: Проверка регистрации.
-      description: Проверить, действительно ли пользователь зарегистрирован.
+      description: Проверить, действительно ли пользователь зарегистрирован, чтобы войти.
       parameters:
-        - name: username
+        - name: user_name
           in: query
           required: true
           schema:
@@ -317,9 +239,13 @@ paths:
           description: Пароль пользователя.
       responses:
         '200':
-          description: Авторизация прошла успешно.
+          description: Авторизация успешна, возвращается объект опльзователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
         '401':
-          description: Недействительный или отсутствующий ID пользователя.
+          description: Авторизация не успешна.
           content:
             application/json:
               schema:
@@ -336,12 +262,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-    
-    put:
+
+    post:
       summary: Создать пользователя.
       description: Зарегистрировать пользователя, если он ещё не зарегистрирован в системе.
       parameters:
-        - name: username
+        - name: user_name
           in: query
           required: true
           schema:
@@ -359,7 +285,7 @@ paths:
           schema:
             type: string
           description: Пароль пользователя.
-      
+
       responses:
         '200':
           description: Возвращается объект опльзователя.
@@ -385,18 +311,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-    
-    post:
+
+    put:
       summary: Обновить пользователя.
       description: Обновить данные о пользователе, которые могут быть обновлены (имя, почта, пароль).
       parameters:
-        - name: id
+        - name: user_id
           in: query
           required: true
           schema:
             type: string
           description: ID пользователя
-        - name: username
+        - name: user_name
           in: query
           required: true
           schema:
@@ -418,6 +344,10 @@ paths:
       responses:
         '200':
           description: Успешное обновление данных о пользователе.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
         '401':
           description: Недействительный или отсутствующий ID пользователя.
           content:
@@ -446,10 +376,14 @@ paths:
           schema:
             type: string
           description: ID пользователя
-      
+
       responses:
         '200':
           description: Успешное удаление пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteUserResponse'
         '401':
           description: Недействительный или отсутствующий ID пользователя.
           content:
@@ -469,13 +403,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /favourite.json:
+  /users/{user_id}/favourites:
     get:
       summary: Получить избранные города.
       description: Получить массив городов, которые пользователь добавил в избранное.
       parameters:
-        - name: userid
-          in: query
+        - name: user_id
+          in: path
           required: true
           schema:
             type: string
@@ -508,25 +442,63 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-    post:
-      summary: Добавить или удалить город из избранного.
-      description: Если передать 0, то город удалится, а если 1, то добавится.
+    put:
+      summary: Добавить город в избранное.
+      description: Город добавляется в список избранных городов, закреплённый за авторизованнным пользователем.
       parameters:
-        - name: userid
-          in: query
+        - name: user_id
+          in: path
           required: true
           schema:
             type: string
           description: ID пользователя.
-        - name: opt
+        - name: city_id
           in: query
           required: true
           schema:
-            type: string
-          description: Опция (1 - добавить и 0 - удалить).
+            type: integer
+          description: ID города.
       responses:
         '200':
           description: Успешное добавление или добавление города.
+        '401':
+          description: Недействительный или отсутствующий ID пользователя или неверно указанная опция.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Улалить город из избранного.
+      description: Город удаляется из избранного, загреплённого за авторизированным пользователем.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID пользователя.
+        - name: city_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: ID города.
+      responses:
+        '200':
+          description: Успешное удаление города.
         '401':
           description: Недействительный или отсутствующий ID пользователя или неверно указанная опция.
           content:
@@ -1020,7 +992,7 @@ components:
         url:
           type: string
           example: "moscow-moscow-city-russia"
-    
+
     WeatherType:
       type: object
       properties:
@@ -1040,7 +1012,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Language'
-    
+
     Language:
       type: object
       properties:
@@ -1056,7 +1028,7 @@ components:
         night_text:
           type: string
           example: "Ясно"
-    
+
     User:
       type: object
       properties:
@@ -1078,6 +1050,19 @@ components:
         email:
           type: string
           example: "alex.user@gmail.com"
+
+    DeleteUserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "ajlsdhf-asdfahlsd-DFSBGA-123547q"
+        name:
+          type: string
+          example: "Alexander"
+        delete_date:
+          type: integer
+          example: 1760579357
 
     ErrorResponse:
       type: object

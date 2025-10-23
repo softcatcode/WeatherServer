@@ -3,3 +3,6 @@ weatherback.zip
 .idea
 build
 .gradle
+docs
+.kotln
+build
