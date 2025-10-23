@@ -233,7 +233,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/LocationSearchResult'
+                  $ref: '#/components/schemas/City'
         '400':
           description: Неверный запрос (пустой `q`)
           content:
@@ -258,7 +258,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-    
+
   /conditions.json:
     get:
       summary: Получить список типов погоды.
@@ -468,7 +468,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-          
+
+  /favourite.json:
+    get:
+      summary: Получить избранные города.
+      description: Получить массив городов, которые пользователь добавил в избранное.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя.
+      responses:
+        '200':
+          description: Успешный ответ со списком иозбранных городов.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/City'
+        '401':
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Добавить или удалить город из избранного.
+      description: Если передать 0, то город удалится, а если 1, то добавится.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: ID пользователя.
+        - name: opt
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Опция (1 - добавить и 0 - удалить).
+      responses:
+        '200':
+          description: Успешное добавление или добавление города.
+        '401':
+          description: Недействительный или отсутствующий ID пользователя или неверно указанная опция.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Превышен лимит запросов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   schemas:
@@ -918,7 +994,7 @@ components:
         - location
         - forecast
 
-    LocationSearchResult:
+    City:
       type: object
       properties:
         id:
