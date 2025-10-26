@@ -10,6 +10,6 @@ fun Application.module() {
     configureFrameworks()
     configureSerialization()
     configureDatabases()
-    configureHTTP()
+    //configureHTTP()
     configureRouting()
 }

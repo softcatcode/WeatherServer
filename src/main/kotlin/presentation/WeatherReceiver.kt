@@ -9,11 +9,11 @@ class WeatherReceiver {
 
     }
 
-    fun getForecast(id: String?, query: String?, days: String?) {
+    fun getForecast(userId: String?, cityId: String?, startEpoch: String?, endEpoch: String?) {
 
     }
 
-    fun getHourlyWeather(id: String?, query: String?) {
+    fun getHourlyWeather(userId: String?, cityId: String?) {
 
     }
 }
