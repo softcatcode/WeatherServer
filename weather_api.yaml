@@ -324,19 +324,19 @@ paths:
           description: ID пользователя
         - name: user_name
           in: query
-          required: true
+          required: false
           schema:
             type: string
           description: Имя пользователя.
         - name: email
           in: query
-          required: true
+          required: false
           schema:
             type: string
           description: Почта пользователя.
         - name: password
           in: query
-          required: true
+          required: false
           schema:
             type: string
           description: Пароль пользователя.
