@@ -4,8 +4,6 @@ import com.softcat.presentation.CitiesReceiver
 import com.softcat.presentation.UsersRequestReceiver
 import com.softcat.presentation.WeatherReceiver
 import io.ktor.server.application.*
-import io.ktor.server.http.content.resources
-import io.ktor.server.http.content.static
 import io.ktor.server.plugins.swagger.swaggerUI
 import io.ktor.server.routing.*
 import com.vladsch.flexmark.html.HtmlRenderer
