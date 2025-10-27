@@ -25,18 +25,28 @@ private const val API_PREFIX = "api/v1"
 fun Application.configureRouting() {
     routing {
         swaggerUI(API_PREFIX, "weather_api.yaml")
-        usersRooting()
-        weatherRooting()
+        usersRouting()
+        weatherRouting()
         citiesRouting()
-        readmeRooting()
+        readmeRouting()
+        helloRouting()
     }
 }
 
-fun Routing.readmeRooting() {
-    staticResources("$API_PREFIX/images", "images")
+fun Routing.helloRouting() {
+    get("/") {
+        val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("index.html")
+            ?: throw RuntimeException("index.html not found")
+        val html = readmeStream.reader().readText()
+        call.respondText(html)
+    }
+}
+
+fun Routing.readmeRouting() {
+    staticResources("/images", "images")
     val parser = Parser.builder().build()
     val renderer = HtmlRenderer.builder().build()
-    get("$API_PREFIX/documentation") {
+    get("/documentation") {
         val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("README.md")
             ?: throw RuntimeException("README.md not found")
 
@@ -58,7 +68,7 @@ fun Routing.readmeRooting() {
     }
 }
 
-fun Routing.usersRooting() {
+fun Routing.usersRouting() {
     get("$API_PREFIX/users") {
         val args = call.request.queryParameters
         val name = args["user_name"]
@@ -103,7 +113,7 @@ fun Routing.usersRooting() {
     }
 }
 
-fun Routing.weatherRooting() {
+fun Routing.weatherRouting() {
     get("$API_PREFIX/cities/{city_id}/hours_weather.json") {
         val userId = call.request.queryParameters["user_id"]
         val cityId = call.parameters["city_id"]

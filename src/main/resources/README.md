@@ -23,10 +23,10 @@ https://github.com/softcatcode/WeatherApp
 6. Выделение в календаре тех дней, когда ожидается определённая погода.
 
 # Use-case диаграмма системы
-![Use-cases](http://192.168.0.104:8080/api/v1/images/use-case.png)
+![Use-cases](http://192.168.0.104:8080/images/use-case.png)
 
 # BPNM-диаграмма
-![bpnm](http://192.168.0.104:8080/api/v1/images/bpnm.png)
+![bpnm](http://192.168.0.104:8080/images/bpnm.png)
 
 # Пользовательские процессы
 
@@ -89,7 +89,7 @@ https://github.com/softcatcode/WeatherApp
 5. Просмотреть температуру для каждого дня из указанного периода.
 
 # Диаграмма сущность-связь
-![ER](http://192.168.0.104:8080/api/v1/images/er-chen.png)
+![ER](http://192.168.0.104:8080/images/er-chen.png)
 
 # Технологический стек
 ## Тип приложения
@@ -115,21 +115,21 @@ https://github.com/softcatcode/WeatherApp
 # Технологии разработки базы данных
 У сервера есть доступ к локальной базе данных. Она написана на языке `Kotlin`, а единственная библиотека, которая использована при её реализации - `SQLiteOpenHelper`.
 Диаграмма сущность-связь представлена на рисунке:
-![ER-database](http://192.168.0.104:8080/api/v1/images/er-barker.png)
+![ER-database](http://192.168.0.104:8080/images/er-barker.png)
 
 # Верхнеуровневое разбиение на компоненты
-![components](http://192.168.0.104:8080/api/v1/images/component.png)
+![components](http://192.168.0.104:8080/images/component.png)
 
 # Дизайн экранов
 
 ## Экран избранного
-![favourites](http://192.168.0.104:8080/api/v1/images/favourite-screen.png)
+![favourites](http://192.168.0.104:8080/images/favourite-screen.png)
 
 ## Экран поиска
-![search](http://192.168.0.104:8080/api/v1/images/search-screen.png)
+![search](http://192.168.0.104:8080/images/search-screen.png)
 
 ## Экран погоды города
-![weather](http://192.168.0.104:8080/api/v1/images/details-screen.png)
+![weather](http://192.168.0.104:8080/images/details-screen.png)
 
 ## Экран построения графиков
-![plot](http://192.168.0.104:8080/api/v1/images/plot-screen.png)
+![plot](http://192.168.0.104:8080/images/plot-screen.png)
