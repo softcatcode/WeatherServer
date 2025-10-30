@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Тестирование Weather API</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background-color: #f5f7fa;
+          color: #333;
+          margin: 0;
+          padding: 2rem;
+          line-height: 1.6;
+        }
+        .container {
+          max-width: 900px;
+          margin: 0 auto;
+          background: white;
+          padding: 2rem;
+          border-radius: 12px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h1 {
+          text-align: center;
+          color: #2c3e50;
+          margin-bottom: 1.5rem;
+        }
+        .quick-links {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 1rem;
+          margin-bottom: 2rem;
+        }
+        .quick-link {
+          text-align: center;
+          padding: 0.8rem;
+          background: #e3f2fd;
+          border-radius: 8px;
+          text-decoration: none;
+          color: #1976d2;
+          font-weight: bold;
+          transition: background 0.2s;
+        }
+        .quick-link:hover {
+          background: #bbdefb;
+          text-decoration: none;
+        }
+
+        h2 {
+          color: #3498db;
+          margin-top: 1.5rem;
+          border-bottom: 1px solid #eee;
+          padding-bottom: 0.5rem;
+        }
+        .endpoint {
+          margin-bottom: 2rem;
+          padding: 1rem;
+          background-color: #fafcff;
+          border-radius: 8px;
+        }
+        label {
+          display: block;
+          margin: 0.5rem 0 0.3rem;
+          font-weight: bold;
+        }
+        input, select {
+          width: 100%;
+          padding: 0.5rem;
+          margin-bottom: 1rem;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          box-sizing: border-box;
+        }
+        button {
+          background-color: #3498db;
+          color: white;
+          border: none;
+          padding: 0.6rem 1.2rem;
+          font-size: 1rem;
+          border-radius: 6px;
+          cursor: pointer;
+          margin-right: 0.5rem;
+        }
+        button:hover {
+          background-color: #2980b9;
+        }
+        .result {
+          margin-top: 1rem;
+          padding: 1rem;
+          border-radius: 6px;
+          font-family: monospace;
+          white-space: pre-wrap;
+          max-height: 200px;
+          overflow: auto;
+        }
+        .success { background-color: #e8f5e9; color: #2e7d32; }
+        .error { background-color: #ffebee; color: #c62828; }
+        a {
+          color: #2980b9;
+          text-decoration: none;
+        }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Тестирование Weather API</h1>
+
+    <!-- 🔗 Быстрые ссылки -->
+    <div class="quick-links">
+        <a href="http://192.168.0.104:8080/api/v1" class="quick-link" target="_blank">Swagger UI</a>
+        <a href="http://192.168.0.104:8080/documentation" class="quick-link" target="_blank">README.md</a>
+        <a href="http://192.168.0.104:8080/" class="quick-link" target="_blank">Главная</a>
+        <a href="http://192.168.0.104:8080/reserved/" class="quick-link" target="_blank">Резерв</a>
+        <a href="http://192.168.0.104:8080/admin" class="quick-link" target="_blank">Админка</a>
+        <a href="http://192.168.0.104:8080/status" class="quick-link" target="_blank">Статус сервера</a>
+    </div>
+
+    <p>Базовый URL API: <code>http://192.168.0.104:8080/api/v1</code></p>
+
+    <!-- ... остальной контент без изменений ... -->
+
+    <!-- GET /cities -->
+    <div class="endpoint">
+        <h2>🔍 Поиск городов</h2>
+        <form onsubmit="sendGetRequest(event, '/cities')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="test123" required>
+            <label>query_line:</label>
+            <input type="text" name="query_line" value="Mosc" required>
+            <button type="submit">Выполнить GET</button>
+        </form>
+        <div class="result" id="result-cities"></div>
+    </div>
+
+    <!-- GET /cities/{city_id}/forecasts -->
+    <div class="endpoint">
+        <h2>📅 Прогноз погоды</h2>
+        <form onsubmit="sendGetRequest(event, '/cities/2145091/forecasts')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="test123" required>
+            <label>city_id (в URL):</label>
+            <input type="number" name="city_id" value="2145091" required>
+            <label>days (опционально):</label>
+            <input type="number" name="days" min="1" max="14" value="2">
+            <button type="submit">Выполнить GET</button>
+        </form>
+        <div class="result" id="result-forecasts"></div>
+    </div>
+
+    <!-- GET /cities/{city_id}/hours_weather -->
+    <div class="endpoint">
+        <h2>🌤 Текущая погода</h2>
+        <form onsubmit="sendGetRequest(event, '/cities/2145091/hours_weather')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="test123" required>
+            <label>city_id (в URL):</label>
+            <input type="number" name="city_id" value="2145091" required>
+            <button type="submit">Выполнить GET</button>
+        </form>
+        <div class="result" id="result-hours"></div>
+    </div>
+
+    <!-- GET /conditions -->
+    <div class="endpoint">
+        <h2>🌦 Типы погоды</h2>
+        <form onsubmit="sendGetRequest(event, '/conditions')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="test123" required>
+            <button type="submit">Выполнить GET</button>
+        </form>
+        <div class="result" id="result-conditions"></div>
+    </div>
+
+    <!-- POST /users -->
+    <div class="endpoint">
+        <h2>🆕 Создать пользователя</h2>
+        <form onsubmit="sendPostRequest(event, '/users')">
+            <label>user_name:</label>
+            <input type="text" name="user_name" value="Alice" required>
+            <label>email:</label>
+            <input type="email" name="email" value="alice@example.com" required>
+            <label>password:</label>
+            <input type="password" name="password" value="secret123" required>
+            <button type="submit">Выполнить POST</button>
+        </form>
+        <div class="result" id="result-create-user"></div>
+    </div>
+
+    <!-- GET /users (авторизация) -->
+    <div class="endpoint">
+        <h2>🔐 Войти (проверка)</h2>
+        <form onsubmit="sendGetRequest(event, '/users')">
+            <label>user_name:</label>
+            <input type="text" name="user_name" value="Alice" required>
+            <label>password:</label>
+            <input type="password" name="password" value="secret123" required>
+            <button type="submit">Выполнить GET</button>
+        </form>
+        <div class="result" id="result-login"></div>
+    </div>
+
+    <!-- PUT /users -->
+    <div class="endpoint">
+        <h2>✏️ Обновить пользователя</h2>
+        <form onsubmit="sendPutRequest(event, '/users')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="вставьте-ID-после-создания" required>
+            <label>user_name (опционально):</label>
+            <input type="text" name="user_name">
+            <label>email (опционально):</label>
+            <input type="email" name="email">
+            <label>password (опционально):</label>
+            <input type="password" name="password">
+            <button type="submit">Выполнить PUT</button>
+        </form>
+        <div class="result" id="result-update-user"></div>
+    </div>
+
+    <!-- DELETE /users -->
+    <div class="endpoint">
+        <h2>🗑 Удалить пользователя</h2>
+        <form onsubmit="sendDeleteRequest(event, '/users')">
+            <label>id:</label>
+            <input type="text" name="id" value="вставьте-ID" required>
+            <button type="submit">Выполнить DELETE</button>
+        </form>
+        <div class="result" id="result-delete-user"></div>
+    </div>
+
+    <!-- PUT /users/{user_id}/favourites -->
+    <div class="endpoint">
+        <h2>⭐ Добавить в избранное</h2>
+        <form onsubmit="sendPutFavRequest(event, 'add')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="вставьте-ID" required>
+            <label>city_id:</label>
+            <input type="number" name="city_id" value="2145091" required>
+            <button type="submit">Добавить в избранное</button>
+        </form>
+        <div class="result" id="result-add-fav"></div>
+    </div>
+
+    <!-- DELETE /users/{user_id}/favourites -->
+    <div class="endpoint">
+        <h2>❌ Удалить из избранного</h2>
+        <form onsubmit="sendPutFavRequest(event, 'remove')">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="вставьте-ID" required>
+            <label>city_id:</label>
+            <input type="number" name="city_id" value="2145091" required>
+            <button type="submit">Удалить из избранного</button>
+        </form>
+        <div class="result" id="result-remove-fav"></div>
+    </div>
+
+    <!-- GET /users/{user_id}/favourites -->
+    <div class="endpoint">
+        <h2>⭐ Получить избранное</h2>
+        <form onsubmit="sendGetFavRequest(event)">
+            <label>user_id:</label>
+            <input type="text" name="user_id" value="вставьте-ID" required>
+            <button type="submit">Получить избранное</button>
+        </form>
+        <div class="result" id="result-get-fav"></div>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = 'http://192.168.0.104:8080/api/v1';
+
+    function showResult(elementId, text, isError = false) {
+      const el = document.getElementById(elementId);
+      el.textContent = text;
+      el.className = 'result ' + (isError ? 'error' : 'success');
+    }
+
+    async function sendGetRequest(event, path) {
+      event.preventDefault();
+      const form = event.target;
+      const params = new URLSearchParams(new FormData(form)).toString();
+      const url = `${BASE_URL}${path}?${params}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        showResult(`result-${path.split('/')[1] || 'default'}`, JSON.stringify(data, null, 2));
+      } catch (e) {
+        showResult(`result-${path.split('/')[1] || 'default'}`, `Ошибка: ${e.message}`, true);
+      }
+    }
+
+    async function sendPostRequest(event, path) {
+      event.preventDefault();
+      const form = event.target;
+      const params = new URLSearchParams(new FormData(form)).toString();
+      const url = `${BASE_URL}${path}?${params}`;
+      try {
+        const res = await fetch(url, { method: 'POST' });
+        const data = await res.json();
+        showResult(`result-create-user`, JSON.stringify(data, null, 2));
+      } catch (e) {
+        showResult(`result-create-user`, `Ошибка: ${e.message}`, true);
+      }
+    }
+
+    async function sendPutRequest(event, path) {
+      event.preventDefault();
+      const form = event.target;
+      const params = new URLSearchParams(new FormData(form)).toString();
+      const url = `${BASE_URL}${path}?${params}`;
+      try {
+        const res = await fetch(url, { method: 'PUT' });
+        const data = await res.json();
+        showResult(`result-update-user`, JSON.stringify(data, null, 2));
+      } catch (e) {
+        showResult(`result-update-user`, `Ошибка: ${e.message}`, true);
+      }
+    }
+
+    async function sendDeleteRequest(event, path) {
+      event.preventDefault();
+      const form = event.target;
+      const params = new URLSearchParams(new FormData(form)).toString();
+      const url = `${BASE_URL}${path}?${params}`;
+      try {
+        const res = await fetch(url, { method: 'DELETE' });
+        const data = await res.json();
+        showResult(`result-delete-user`, JSON.stringify(data, null, 2));
+      } catch (e) {
+        showResult(`result-delete-user`, `Ошибка: ${e.message}`, true);
+      }
+    }
+
+    async function sendPutFavRequest(event, action) {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      const userId = formData.get('user_id');
+      const cityId = formData.get('city_id');
+      const method = action === 'add' ? 'PUT' : 'DELETE';
+      const url = `${BASE_URL}/users/${userId}/favourites?city_id=${cityId}`;
+      const resultId = action === 'add' ? 'result-add-fav' : 'result-remove-fav';
+
+      try {
+        const res = await fetch(url, { method });
+        if (res.status === 200) {
+          showResult(resultId, `✅ Успешно: ${action === 'add' ? 'добавлено' : 'удалено'}`);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showResult(resultId, `❌ Ошибка ${res.status}: ${JSON.stringify(err)}`, true);
+        }
+      } catch (e) {
+        showResult(resultId, `Ошибка сети: ${e.message}`, true);
+      }
+    }
+
+    async function sendGetFavRequest(event) {
+      event.preventDefault();
+      const form = event.target;
+      const userId = form.querySelector('[name="user_id"]').value;
+      const url = `${BASE_URL}/users/${userId}/favourites`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        showResult('result-get-fav', JSON.stringify(data, null, 2));
+      } catch (e) {
+        showResult('result-get-fav', `Ошибка: ${e.message}`, true);
+      }
+    }
+</script>
+</body>
+</html>

@@ -28,11 +28,33 @@ fun Application.configureRouting() {
         citiesRouting()
         readmeRouting()
         helloRouting()
+        managementRouting()
+    }
+}
+
+fun Routing.managementRouting() {
+    get("/management") {
+        val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("management.html")
+            ?: throw RuntimeException("management.html not found")
+        val html = readmeStream.reader().readText()
+        call.respondText(html)
     }
 }
 
 fun Routing.helloRouting() {
     get("/") {
+        val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("index.html")
+            ?: throw RuntimeException("index.html not found")
+        val html = readmeStream.reader().readText()
+        call.respondText(html)
+    }
+    get("/status") {
+        val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("status.html")
+            ?: throw RuntimeException("status.html not found")
+        val html = readmeStream.reader().readText()
+        call.respondText(html)
+    }
+    get("/reserved/") {
         val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("index.html")
             ?: throw RuntimeException("index.html not found")
         val html = readmeStream.reader().readText()
