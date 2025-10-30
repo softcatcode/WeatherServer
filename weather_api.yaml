@@ -312,12 +312,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /users/{user_id}:
     put:
       summary: Обновить пользователя.
       description: Обновить данные о пользователе, которые могут быть обновлены (имя, почта, пароль).
       parameters:
         - name: user_id
-          in: query
+          in: path
           required: true
           schema:
             type: string
@@ -370,8 +371,8 @@ paths:
       summary: Удалить пользователя.
       description: Удалить пользователя, если он зарегистрирован в системе.
       parameters:
-        - name: id
-          in: query
+        - name: user_id
+          in: path
           required: true
           schema:
             type: string

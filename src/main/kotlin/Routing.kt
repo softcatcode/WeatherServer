@@ -103,17 +103,17 @@ fun Routing.usersRouting() {
         val password = args["password"]
         usersReceiver.update(id, name, email, password)
     }
-    put("$API_PREFIX/users") {
+    put("$API_PREFIX/users/{user_id}") {
         val args = call.request.queryParameters
-        val id = args["user_id"]
+        val id = call.queryParameters["user_id"]
         val name = args["user_name"]
         val email = args["email"]
         val password = args["password"]
         usersReceiver.register(id, name, email, password)
     }
-    delete("$API_PREFIX/users") {
+    delete("$API_PREFIX/users/{user_id}") {
         val args = call.request.queryParameters
-        val id = args["id"]
+        val id = call.queryParameters["user_id"]
         usersReceiver.delete(id)
     }
     get("$API_PREFIX/users/{user_id}/favourites") {
