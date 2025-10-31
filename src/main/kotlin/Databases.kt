@@ -1,51 +1,24 @@
 package com.softcat
 
-import io.ktor.http.*
+import com.softcat.ConstantProvider.API_PREFIX
+import com.softcat.data.database.CityService
+import com.softcat.data.database.UserService
+import com.softcat.presentation.CitiesReceiver
+import com.softcat.presentation.UsersReceiver
 import io.ktor.server.application.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
+import io.ktor.server.response.respond
 import io.ktor.server.routing.*
+import org.koin.ktor.ext.inject
 import java.sql.Connection
 import java.sql.DriverManager
 
 fun Application.configureDatabases() {
     val dbConnection: Connection = connectToPostgres(embedded = true)
+    val userService = UserService(dbConnection)
     val cityService = CityService(dbConnection)
-    
     routing {
-    
-        // Create city
-        post("/cities") {
-            val city = call.receive<City>()
-            val id = cityService.create(city)
-            call.respond(HttpStatusCode.Created, id)
-        }
-    
-        // Read city
-        get("/cities/{id}") {
-            val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
-            try {
-                val city = cityService.read(id)
-                call.respond(HttpStatusCode.OK, city)
-            } catch (e: Exception) {
-                call.respond(HttpStatusCode.NotFound)
-            }
-        }
-    
-        // Update city
-        put("/cities/{id}") {
-            val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
-            val user = call.receive<City>()
-            cityService.update(id, user)
-            call.respond(HttpStatusCode.OK)
-        }
-    
-        // Delete city
-        delete("/cities/{id}") {
-            val id = call.parameters["id"]?.toInt() ?: throw IllegalArgumentException("Invalid ID")
-            cityService.delete(id)
-            call.respond(HttpStatusCode.OK)
-        }
+        usersRouting(userService, cityService)
+        citiesRouting(cityService)
     }
 }
 /**
@@ -72,8 +45,7 @@ fun Application.configureDatabases() {
 fun Application.connectToPostgres(embedded: Boolean): Connection {
     Class.forName("org.postgresql.Driver")
     if (embedded) {
-        log.info("Using embedded H2 database for testing; replace this flag to use postgres")
-        return DriverManager.getConnection("jdbc:h2:mem:test;DB_CLOSE_DELAY=-1", "root", "")
+        return DriverManager.getConnection("jdbc:postgresql://localhost:5432/weather_server", "danmac", "IQ38k56NT")
     } else {
         val url = environment.config.property("postgres.url").getString()
         log.info("Connecting to postgres database at $url")
@@ -81,5 +53,69 @@ fun Application.connectToPostgres(embedded: Boolean): Connection {
         val password = environment.config.property("postgres.password").getString()
 
         return DriverManager.getConnection(url, user, password)
+    }
+}
+
+fun Routing.usersRouting(userService: UserService, cityService: CityService) {
+    val usersReceiver: UsersReceiver by inject()
+
+    get("$API_PREFIX/users") {
+        val args = call.request.queryParameters
+        val name = args["user_name"]
+        val password = args["password"]
+        val (code, response) = usersReceiver.logIn(userService, name, password)
+        call.respond(code, response)
+    }
+    post("$API_PREFIX/users") {
+        val args = call.request.queryParameters
+        val name = args["user_name"]
+        val email = args["email"]
+        val password = args["password"]
+        val (code, response) = usersReceiver.register(userService, name, email, password)
+        call.respond(code, response)
+    }
+    put("$API_PREFIX/users/{user_id}") {
+        val args = call.request.queryParameters
+        val id = call.parameters["user_id"]
+        val name = args["user_name"]
+        val email = args["email"]
+        val password = args["password"]
+        val (code, response) = usersReceiver.update(userService, id, name, email, password)
+        call.respond(code, response)
+    }
+    delete("$API_PREFIX/users/{user_id}") {
+        val id = call.parameters["user_id"]
+        val (code, response) = usersReceiver.delete(userService, id)
+        call.respond(code, response)
+    }
+    get("$API_PREFIX/users/{user_id}/favourites") {
+        val userId = call.parameters["user_id"]
+        val (code, response) = usersReceiver.getFavourites(cityService, userId)
+        call.respond(code, response)
+    }
+    put("$API_PREFIX/users/{user_id}/favourites") {
+        val userId = call.parameters["user_id"]
+        val cityId = call.request.queryParameters["city_id"]
+        val (code, response) = usersReceiver.addToFavourites(cityService, userId,cityId)
+        call.respond(code, response)
+    }
+
+    delete("$API_PREFIX/users/{user_id}/favourites") {
+        val userId = call.parameters["user_id"]
+        val cityId = call.request.queryParameters["city_id"]
+        val (code, response) = usersReceiver.removeFromFavourites(cityService, userId, cityId)
+        call.respond(code, response)
+    }
+}
+
+fun Routing.citiesRouting(service: CityService) {
+    val citiesReceiver: CitiesReceiver by inject()
+
+    get("$API_PREFIX/cities") {
+        val args = call.request.queryParameters
+        val id = args["user_id"]
+        val query = args["query_line"]
+        val (code, result) = citiesReceiver.search(service, id, query)
+        call.respond(code, result)
     }
 }

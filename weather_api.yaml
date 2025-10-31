@@ -39,7 +39,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CurrentWeatherResponse'
-        '400':
+        '401':
           description: Недействительный или отсутствующий ID пользователя
           content:
             application/json:
@@ -67,7 +67,7 @@ paths:
   /cities/{city_id}/forecasts:
     get:
       summary: Получить прогноз погоды.
-      description: Возвращает прогноз погоды на указанное количество дней.
+      description: Возвращает прогноз погоды для дней, начавшихся в течение заданного отрезка времени.
       parameters:
         - name: user_id
           in: query
@@ -82,15 +82,18 @@ paths:
             type: integer
             example: 2145091
           description: ID города
-        - name: days
+        - name: start
           in: query
-          required: false
           schema:
             type: integer
-            minimum: 1
-            maximum: 14
-            default: 2
-          description: Количество дней прогноза (от 1 до 14)
+          required: true
+          description: Начало временного отрезка в секундах с начала эпохи.
+        - name: end
+          in: query
+          schema:
+            type: integer
+          required: true
+          description: Конец временного отрезка в секундах с начала эпохи.
       responses:
         '200':
           description: Успешный ответ с прогнозом погоды
@@ -99,7 +102,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ForecastResponse'
         '400':
-          description: Неверный запрос (количество дней не соответствует формату)
+          description: Неверный запрос Границы временного отрезка не соответствуют формату.
           content:
             application/json:
               schema:
@@ -293,12 +296,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '401':
-          description: Недействительный или отсутствующий ID пользователя.
+        '400':
+          description: Недействительное или отсутствующее значение имени, почты или пароля.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
         '429':
           description: Превышен лимит запросов.
           content:
@@ -463,7 +467,13 @@ paths:
         '200':
           description: Успешное добавление или добавление города.
         '401':
-          description: Недействительный или отсутствующий ID пользователя или неверно указанная опция.
+          description: Недействительный или отсутствующий ID пользователя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Недействительный или отсутствующий ID города.
           content:
             application/json:
               schema:
@@ -502,6 +512,12 @@ paths:
           description: Успешное удаление города.
         '401':
           description: Недействительный или отсутствующий ID пользователя или неверно указанная опция.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Недействительный или отсутствующий ID города.
           content:
             application/json:
               schema:
@@ -990,9 +1006,6 @@ components:
           type: number
           format: float
           example: 37.62
-        url:
-          type: string
-          example: "moscow-moscow-city-russia"
 
     WeatherType:
       type: object
@@ -1045,7 +1058,7 @@ components:
         status:
           type: string
           example: "Regular"
-        registerDate:
+        registerEpoch:
           type: integer
           example: 1760569200
         email:
@@ -1061,9 +1074,12 @@ components:
         name:
           type: string
           example: "Alexander"
-        delete_date:
+        epoch:
           type: integer
           example: 1760579357
+        role:
+          type: string
+          example: "Regular"
 
     ErrorResponse:
       type: object

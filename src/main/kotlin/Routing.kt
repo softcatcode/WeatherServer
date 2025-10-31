@@ -1,7 +1,6 @@
 package com.softcat
 
-import com.softcat.presentation.CitiesReceiver
-import com.softcat.presentation.UsersRequestReceiver
+import com.softcat.ConstantProvider.API_PREFIX
 import com.softcat.presentation.WeatherReceiver
 import io.ktor.server.application.*
 import io.ktor.server.plugins.swagger.swaggerUI
@@ -12,20 +11,13 @@ import com.vladsch.flexmark.util.ast.Node
 import io.ktor.http.*
 import io.ktor.server.http.content.staticResources
 import io.ktor.server.response.*
+import org.koin.ktor.ext.inject
 import java.io.InputStream
-
-private val usersReceiver = UsersRequestReceiver()
-private val weatherReceiver = WeatherReceiver()
-private val citiesReceiver = CitiesReceiver()
-
-private const val API_PREFIX = "api/v1"
 
 fun Application.configureRouting() {
     routing {
         swaggerUI(API_PREFIX, "weather_api.yaml")
-        usersRouting()
         weatherRouting()
-        citiesRouting()
         readmeRouting()
         helloRouting()
         managementRouting()
@@ -48,9 +40,9 @@ fun Routing.helloRouting() {
         val html = readmeStream.reader().readText()
         call.respondText(html)
     }
-    get("/status") {
+    get("/role") {
         val readmeStream: InputStream = this::class.java.classLoader.getResourceAsStream("status.html")
-            ?: throw RuntimeException("status.html not found")
+            ?: throw RuntimeException("role.html not found")
         val html = readmeStream.reader().readText()
         call.respondText(html)
     }
@@ -88,56 +80,14 @@ fun Routing.readmeRouting() {
     }
 }
 
-fun Routing.usersRouting() {
-    get("$API_PREFIX/users") {
-        val args = call.request.queryParameters
-        val name = args["user_name"]
-        val password = args["password"]
-        usersReceiver.logIn(name, password)
-    }
-    post("$API_PREFIX/users") {
-        val args = call.request.queryParameters
-        val id = args["id"]
-        val name = args["user_name"]
-        val email = args["email"]
-        val password = args["password"]
-        usersReceiver.update(id, name, email, password)
-    }
-    put("$API_PREFIX/users/{user_id}") {
-        val args = call.request.queryParameters
-        val id = call.queryParameters["user_id"]
-        val name = args["user_name"]
-        val email = args["email"]
-        val password = args["password"]
-        usersReceiver.register(id, name, email, password)
-    }
-    delete("$API_PREFIX/users/{user_id}") {
-        val args = call.request.queryParameters
-        val id = call.queryParameters["user_id"]
-        usersReceiver.delete(id)
-    }
-    get("$API_PREFIX/users/{user_id}/favourites") {
-        val userId = call.parameters["user_id"]
-        usersReceiver.getFavourites(userId)
-    }
-    put("$API_PREFIX/users/{user_id}/favourites") {
-        val userId = call.parameters["user_id"]
-        val cityId = call.request.queryParameters["city_id"]
-        usersReceiver.addToFavourites(userId, cityId)
-    }
-
-    delete("$API_PREFIX/users/{user_id}/favourites") {
-        val userId = call.parameters["user_id"]
-        val cityId = call.request.queryParameters["city_id"]
-        usersReceiver.removeFromFavourites(userId, cityId)
-    }
-}
-
 fun Routing.weatherRouting() {
-    get("$API_PREFIX/cities/{city_id}/hours_weather.json") {
+    val weatherReceiver: WeatherReceiver by inject()
+
+    get("$API_PREFIX/cities/{city_id}/hours_weather") {
         val userId = call.request.queryParameters["user_id"]
         val cityId = call.parameters["city_id"]
-        weatherReceiver.getHourlyWeather(userId, cityId)
+        val (code, response) = weatherReceiver.getHourlyWeather(userId, cityId)
+        call.respond(code, response)
     }
     get("$API_PREFIX/cities/{city_id}/forecasts") {
         val cityId = call.parameters["city_id"]
@@ -145,20 +95,13 @@ fun Routing.weatherRouting() {
         val userId = args["user_id"]
         val startEpoch = args["start"]
         val endEpoch = args["end"]
-        weatherReceiver.getForecast(userId, cityId, startEpoch, endEpoch)
+        val (code, response) = weatherReceiver.getForecast(userId, cityId, startEpoch, endEpoch)
+        call.respond(code, response)
     }
     get("$API_PREFIX/conditions") {
         val args = call.request.queryParameters
         val id = args["user_id"]
-        weatherReceiver.getConditions(id)
-    }
-}
-
-fun Routing.citiesRouting() {
-    get("$API_PREFIX/cities") {
-        val args = call.request.queryParameters
-        val id = args["user_id"]
-        val query = args["query_line"]
-        citiesReceiver.search(id, query)
+        val (code, response) = weatherReceiver.getConditions(id)
+        call.respond(code, response)
     }
 }
